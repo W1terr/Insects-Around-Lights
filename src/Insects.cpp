@@ -78,6 +78,9 @@ namespace Insects
 			float                      nextLeave{ 0.0f };
 			float                      crowd{ 0.0f };   // while choosing: how close the other lights are
 			float                      roll{ 0.5f };    // fixed per light: rounds its share up or down
+			bool                       cold{ false };   // in a cold place (looked at again when it moved)
+			bool                       coldKnown{ false };
+			Vec                        coldAt;
 		};
 
 		// ---- insects
@@ -298,6 +301,84 @@ namespace Insects
 			}
 		}
 
+		// ---- cold places: the snowy north is Skyrim.esm's WeatherSnow region (Windhelm, Winterhold, Dawnstar, the Pale).
+		// Exterior cells of Skyrim list their regions; a city's own world (Windhelm's streets) lists none of the land
+		// around it, so there the light's position is tested against the region's outline (same coordinates).
+
+		constexpr RE::FormID kSnowRegion = 0xC5853;  // WeatherSnow, Skyrim.esm (WeatherMountains also covers Solitude)
+
+		RE::TESRegion* snowRegion{ nullptr };
+
+		bool InOutline(RE::TESRegionPointList& a_points, float a_x, float a_y)
+		{
+			if (a_x < a_points.minimums.x || a_x > a_points.maximums.x || a_y < a_points.minimums.y || a_y > a_points.maximums.y) {
+				return false;
+			}
+			const RE::TESRegionPoint* last = nullptr;
+			for (const auto* point : a_points) {
+				if (point) {
+					last = point;
+				}
+			}
+			bool inside = false;
+			for (const auto* point : a_points) {
+				if (!point || !last) {
+					continue;
+				}
+				const auto& a = point->point;
+				const auto& b = last->point;
+				if ((a.y > a_y) != (b.y > a_y) && a_x < (b.x - a.x) * (a_y - a.y) / (b.y - a.y) + a.x) {
+					inside = !inside;
+				}
+				last = point;
+			}
+			return inside;
+		}
+
+		bool InSnowOutline(float a_x, float a_y)
+		{
+			if (!snowRegion->pointLists) {
+				return false;
+			}
+			return std::ranges::any_of(*snowRegion->pointLists, [&](RE::TESRegionPointList* a_points) { return a_points && InOutline(*a_points, a_x, a_y); });
+		}
+
+		bool IsCold(const Vec& a_pos)
+		{
+			const auto tes = RE::TES::GetSingleton();
+			const auto cell = snowRegion && tes ? tes->GetCell(a_pos) : nullptr;
+			if (!cell || !cell->IsExteriorCell()) {
+				return false;
+			}
+			const auto world = cell->GetRuntimeData().worldSpace;
+			if (world && world == snowRegion->worldSpace) {
+				if (const auto regions = cell->GetRegionList(false)) {
+					return std::ranges::find(*regions, snowRegion) != regions->end();
+				}
+				return InSnowOutline(a_pos.x, a_pos.y);
+			}
+			for (auto parent = world ? world->parentWorld : nullptr; parent; parent = parent->parentWorld) {
+				if (parent == snowRegion->worldSpace) {
+					return InSnowOutline(a_pos.x, a_pos.y);
+				}
+			}
+			return false;
+		}
+
+		bool IsCold(Light& a_light)
+		{
+			if (!a_light.coldKnown || (a_light.pos - a_light.coldAt).SqrLength() > 256.0f * 256.0f) {
+				const bool was = a_light.cold;
+				a_light.cold = IsCold(a_light.pos);
+				if (tuning.debugLog && (!a_light.coldKnown || was != a_light.cold)) {
+					logs::debug("light at {:.0f}, {:.0f}, {:.0f}: {}", a_light.pos.x, a_light.pos.y, a_light.pos.z, a_light.cold ? "in a cold place" : "not cold");
+				}
+				a_light.coldKnown = true;
+				a_light.coldAt = a_light.pos;
+			}
+			return a_light.cold;
+		}
+
 		// ---- insects in and out of the scene
 
 		std::span<Insect> InUse(Pool& a_pool) { return std::span(a_pool.items).first(a_pool.used); }
@@ -490,6 +571,43 @@ namespace Insects
 			lights.clear();
 		}
 
+		// ---- winter: Seasons of Skyrim's season when it's installed (its months, or a permanent season), else the game
+		// calendar's winter months (Evening Star, Morning Star, Sun's Dawn: Seasons of Skyrim's defaults)
+
+		using SeasonFunction = std::uint32_t (*)();  // po3_SeasonsOfSkyrim.dll export: 0 none, 1 winter, 2 spring, 3 summer, 4 autumn
+		SeasonFunction seasonsOfSkyrim{ nullptr };
+		bool           winter{ false };
+		float          nextSeasonLook{ 0.0f };
+
+		void FindSeasonsOfSkyrim()
+		{
+			if (const auto module = REX::W32::GetModuleHandleW(L"po3_SeasonsOfSkyrim.dll")) {
+				seasonsOfSkyrim = reinterpret_cast<SeasonFunction>(REX::W32::GetProcAddress(module, "GetCurrentSeason"));
+			}
+			logs::info("winter: {}", seasonsOfSkyrim ? "Seasons of Skyrim tells the season" : "the game calendar (Evening Star to Sun's Dawn)");
+		}
+
+		bool IsWinter()
+		{
+			if (clock < nextSeasonLook) {
+				return winter;
+			}
+			nextSeasonLook = clock + 2.0f;
+			const bool was = winter;
+			const auto season = seasonsOfSkyrim ? seasonsOfSkyrim() : 0;
+			if (season != 0) {
+				winter = season == 1;
+			} else {
+				const auto calendar = RE::Calendar::GetSingleton();
+				const auto month = calendar ? calendar->GetMonth() : 7;
+				winter = month == RE::Calendar::Month::kEveningStar || month == RE::Calendar::Month::kMorningStar || month == RE::Calendar::Month::kSunsDawn;
+			}
+			if (winter != was) {
+				logs::info("winter: {}", winter ? "it's winter now" : "winter is over");
+			}
+			return winter;
+		}
+
 		// ---- night, weather, place
 
 		float Activity(RE::PlayerCharacter* a_player, const char*& a_why)
@@ -502,6 +620,10 @@ namespace Insects
 			const bool inside = cell->IsInteriorCell();
 			if (inside && !tuning.indoors) {
 				a_why = "indoors";
+				return 0.0f;
+			}
+			if (!inside && tuning.noWinter && IsWinter()) {
+				a_why = "winter";
 				return 0.0f;
 			}
 			if (!inside && tuning.noRainSnow) {
@@ -642,7 +764,7 @@ namespace Insects
 				light->wantMoths = 0;
 				light->wantFireflies = 0;
 				if (light->kind >= Settings::kSources || !light->hasPos || !tuning.sources[light->kind].enabled ||
-					tuning.sources[light->kind].amount <= 0.0f || clock - light->lastSeen > 0.5f) {
+					tuning.sources[light->kind].amount <= 0.0f || clock - light->lastSeen > 0.5f || (tuning.noCold && IsCold(*light))) {
 					continue;
 				}
 				const float d = light->pos.GetDistance(cameraPos);
@@ -1060,6 +1182,17 @@ namespace Insects
 
 	void Init()
 	{
+		FindSeasonsOfSkyrim();
+		snowRegion = RE::TESDataHandler::GetSingleton()->LookupForm<RE::TESRegion>(kSnowRegion, "Skyrim.esm");
+		if (snowRegion) {
+			std::size_t outlines = 0;
+			if (snowRegion->pointLists) {
+				outlines = static_cast<std::size_t>(std::ranges::distance(*snowRegion->pointLists));
+			}
+			logs::info("cold places: WeatherSnow region found ({} outlines)", outlines);
+		} else {
+			logs::warn("cold places: the WeatherSnow region ({:08X} in Skyrim.esm) isn't there, so no place counts as cold", kSnowRegion);
+		}
 		RE::NiPointer<RE::NiNode> loaded;
 		if (RE::BSModelDB::Demand(kModel, loaded, RE::BSModelDB::DBTraits::ArgsType{}) != RE::BSResource::ErrorCode::kNone || !loaded) {
 			logs::error("couldn't load meshes\\{} (is the whole mod installed?)", kModel);
@@ -1098,6 +1231,7 @@ namespace Insects
 
 	void Clear()
 	{
+		nextSeasonLook = 0.0f;  // a loaded game may be in another month
 		FreeAll();
 		ForgetLights();
 		DetachContainer();
@@ -1162,6 +1296,9 @@ namespace Insects
 			Populate();
 			if (!why && std::ranges::none_of(lights, [](const auto& a_light) { return a_light->wanted; })) {
 				why = "no lights near you that get insects";
+				if (tuning.noCold && IsCold(player->GetPosition())) {
+					why = "a cold place";
+				}
 			}
 			PublishStatus(why);
 		}

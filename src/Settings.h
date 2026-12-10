@@ -44,6 +44,8 @@ namespace Settings
 		int  nightStart{ 21 };  // hours, game time
 		int  nightEnd{ 5 };
 		bool noRainSnow{ true };
+		bool noCold{ true };    // none in the snowy north (Windhelm, Winterhold, Dawnstar)
+		bool noWinter{ true };  // none outdoors in winter (Seasons of Skyrim's, else Evening Star to Sun's Dawn)
 		bool indoors{ false };
 
 		bool  sounds{ true };       // quiet wings and drones up close

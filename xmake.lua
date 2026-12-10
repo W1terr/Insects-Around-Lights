@@ -3,7 +3,7 @@ includes("lib/commonlibsse-ng")
 
 -- set project constants
 set_project("InsectsAroundLights")
-set_version("1.0.0")
+set_version("1.1.0")
 set_license("GPL-3.0")
 set_languages("c++23")
 set_warnings("allextra")
@@ -15,11 +15,11 @@ add_requires("nlohmann_json")
 
 -- define targets
 target("InsectsAroundLights")
-    set_version("1.0.0")
+    set_version("1.1.0")
     add_rules("commonlibsse-ng.plugin", {
         name = "InsectsAroundLights",
         author = "W1ter",
-        description = "Moths and fireflies swirl around torches, lanterns, street lamps and campfires at night and scatter when you swing"
+        description = "Moths and fireflies gather around torches, lanterns and street lamps at night"
     })
 
     add_packages("nlohmann_json")

@@ -42,6 +42,8 @@ namespace Settings
 			a_fn("nightStart", a_v.nightStart);
 			a_fn("nightEnd", a_v.nightEnd);
 			a_fn("noRainSnow", a_v.noRainSnow);
+			a_fn("noCold", a_v.noCold);
+			a_fn("noWinter", a_v.noWinter);
 			a_fn("indoors", a_v.indoors);
 			a_fn("sounds", a_v.sounds);
 			a_fn("soundVolume", a_v.soundVolume);

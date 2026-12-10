@@ -278,6 +278,41 @@ T = {
         "Pas sous la pluie ni la neige", "Nicht bei Regen oder Schnee", "Non con pioggia o neve", "No con lluvia ni nieve",
         "Nie w deszczu ani śniegu", "Не в дождь и снег", "雨や雪のときは出ない", "下雨或下雪時不出現",
         "下雨或下雪时不出现", "Не в дощ і сніг", "Não na chuva ou neve", "비나 눈이 올 때는 없음", "Yağmur veya karda değil"],
+    "Not in cold places": [
+        "Pas dans les régions froides", "Nicht in kalten Gegenden", "Non nei luoghi freddi", "No en lugares fríos",
+        "Nie w zimnych miejscach", "Не в холодных краях", "寒い土地には出ない", "寒冷地區不出現", "寒冷地区不出现",
+        "Не в холодних краях", "Não em lugares frios", "추운 지역에는 없음", "Soğuk yerlerde değil"],
+    "None in the snowy north: Windhelm, Winterhold, Dawnstar and the Pale (Skyrim's snow weather region).": [
+        "Aucun dans le nord enneigé : Vendeaume, Fort-d'Hiver, Aubétoile et l'Étendue (la région de temps neigeux de Skyrim).",
+        "Keine im verschneiten Norden: Windhelm, Winterfeste, Dämmerstern und das Fürstentum Pale (Skyrims Schneewetter-Region).",
+        "Nessuno nel nord innevato: Windhelm, Winterhold, Dawnstar e il Pale (la regione del tempo nevoso di Skyrim).",
+        "Ninguno en el norte nevado: Ventalia, Hibernalia, Amanecer y El Pálido (la región de clima nevado de Skyrim).",
+        "Brak na śnieżnej północy: Wichrowy Tron, Zimowa Twierdza, Gwiazda Zarania i Blade (region śnieżnej pogody Skyrim).",
+        "Нет на снежном севере: Виндхельм, Винтерхолд, Данстар и Белый Берег (регион снежной погоды Скайрима).",
+        "雪深い北部には出ない:ウィンドヘルム、ウィンターホールド、ドーンスター、ペイル(スカイリムの雪の天候地域)。",
+        "雪地北方不會出現:風盔城、凜冬堡、晨星城與蒼白地區(天際的降雪天氣區域)。",
+        "雪地北方不会出现:风盔城、冬堡、晨星城与苍白领(天际的降雪天气区域)。",
+        "Немає на сніжній півночі: Віндгельм, Вінтергольд, Данстар і Блідий край (регіон сніжної погоди Скайриму).",
+        "Nenhum no norte nevado: Windhelm, Winterhold, Dawnstar e o Pale (a região de clima nevado de Skyrim).",
+        "눈 덮인 북부에는 없음: 윈드헬름, 윈터홀드, 던스타, 페일 (스카이림의 눈 날씨 지역).",
+        "Karlı kuzeyde yok: Windhelm, Winterhold, Dawnstar ve Pale (Skyrim'in karlı hava bölgesi)."],
+    "Not in winter": [
+        "Pas en hiver", "Nicht im Winter", "Non in inverno", "No en invierno", "Nie zimą", "Не зимой", "冬は出ない",
+        "冬季不出現", "冬季不出现", "Не взимку", "Não no inverno", "겨울에는 없음", "Kışın değil"],
+    "None outdoors in winter: the winter of Seasons of Skyrim if it's installed, else the game's three winter months.": [
+        "Aucun dehors en hiver : l'hiver de Seasons of Skyrim s'il est installé, sinon les trois mois d'hiver du jeu.",
+        "Keine draußen im Winter: der Winter von Seasons of Skyrim, wenn es installiert ist, sonst die drei Wintermonate des Spiels.",
+        "Nessuno all'aperto in inverno: l'inverno di Seasons of Skyrim se è installato, altrimenti i tre mesi invernali del gioco.",
+        "Ninguno al aire libre en invierno: el invierno de Seasons of Skyrim si está instalado, si no, los tres meses de invierno del juego.",
+        "Brak na zewnątrz zimą: zima z Seasons of Skyrim, jeśli jest zainstalowany, w przeciwnym razie trzy zimowe miesiące gry.",
+        "Нет снаружи зимой: зима из Seasons of Skyrim, если он установлен, иначе три зимних месяца игры.",
+        "冬は屋外に出ない:Seasons of Skyrimが入っていればその冬、なければゲームの冬の3か月。",
+        "冬季不會在戶外出現:若安裝了 Seasons of Skyrim 則依它的冬季,否則依遊戲中的三個冬季月份。",
+        "冬季不会在户外出现:若安装了 Seasons of Skyrim 则按它的冬季,否则按游戏中的三个冬季月份。",
+        "Немає надворі взимку: зима з Seasons of Skyrim, якщо його встановлено, інакше три зимові місяці гри.",
+        "Nenhum ao ar livre no inverno: o inverno do Seasons of Skyrim se estiver instalado, senão os três meses de inverno do jogo.",
+        "겨울에는 야외에 없음: Seasons of Skyrim이 설치되어 있으면 그 겨울, 아니면 게임의 겨울 세 달.",
+        "Kışın dışarıda yok: kuruluysa Seasons of Skyrim'in kışı, değilse oyunun üç kış ayı."],
     "Indoors too": [
         "Aussi en intérieur", "Auch drinnen", "Anche al chiuso", "También en interiores", "Także we wnętrzach",
         "И в помещениях", "屋内でも", "室內也出現", "室内也出现", "І в приміщеннях", "Também em interiores",
@@ -419,6 +454,12 @@ T = {
     "rain or snow": [
         "pluie ou neige", "Regen oder Schnee", "pioggia o neve", "lluvia o nieve", "deszcz lub śnieg", "дождь или снег",
         "雨か雪", "下雨或下雪", "下雨或下雪", "дощ чи сніг", "chuva ou neve", "비 또는 눈", "yağmur ya da kar"],
+    "a cold place": [
+        "un endroit froid", "ein kalter Ort", "un luogo freddo", "un lugar frío", "zimne miejsce", "холодное место",
+        "寒い土地", "寒冷地區", "寒冷地区", "холодне місце", "um lugar frio", "추운 곳", "soğuk bir yer"],
+    "winter": [
+        "c'est l'hiver", "es ist Winter", "è inverno", "es invierno", "jest zima", "сейчас зима", "冬", "冬季", "冬季",
+        "зараз зима", "é inverno", "겨울", "kış"],
     "daytime": [
         "c'est le jour", "es ist Tag", "è giorno", "es de día", "jest dzień", "сейчас день", "昼間", "白天", "白天",
         "зараз день", "é dia", "낮", "gündüz"],

@@ -175,6 +175,10 @@ namespace Menu
 			SliderInt(Id("Night ends").c_str(), &s.nightEnd, 0, 23, "%d:00");
 			Hint("Game time. They come out slowly after dusk and go before dawn. The same hour twice means all day.");
 			Checkbox(Id("Not in rain or snow").c_str(), &s.noRainSnow);
+			Checkbox(Id("Not in cold places").c_str(), &s.noCold);
+			Hint("None in the snowy north: Windhelm, Winterhold, Dawnstar and the Pale (Skyrim's snow weather region).");
+			Checkbox(Id("Not in winter").c_str(), &s.noWinter);
+			Hint("None outdoors in winter: the winter of Seasons of Skyrim if it's installed, else the game's three winter months.");
 			Checkbox(Id("Indoors too").c_str(), &s.indoors);
 			Hint("Off: only outdoors (interiors have no night, so the hours above are used).");
 
