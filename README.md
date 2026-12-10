@@ -11,3 +11,14 @@ At night, moths and fireflies gather around your torch or lantern, and around st
 * Translated into 12 languages.
 
 Requirements: SKSE, Address Library for SKSE Plugins. SKSE Menu Framework is optional, for the settings page.
+
+## Credits
+
+- Sounds from [Pixabay](https://pixabay.com) (Pixabay Content License): insect wings and buzzing insect by freesound_community.
+- [CommonLibSSE-NG](https://github.com/CharmedBaryon/CommonLibSSE-NG)
+- [SKSE Menu Framework 3 API](https://github.com/QTR-Modding/SKSE-Menu-Framework-3-API) (LGPL-2.1)
+- [nlohmann/json](https://github.com/nlohmann/json)
+
+## License
+
+This project is licensed under the **GPL-3.0** license.
